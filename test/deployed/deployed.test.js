@@ -1,0 +1,126 @@
+// The schema registry deployed, in an install of the test's own: floating,
+// away from any platform there is. A work folder in the temporary folder,
+// the boot run from the sources (SOURCES: the boot component's bundle and
+// the packages'), which deploys the registry as its fixture; then the
+// registry asked for real, by requests dropped as the haicc command drops
+// them, and its repository read. Its runtimes stopped, the folder removed.
+// Skipped without the sources.
+import test from '../../modules/node_modules/brittle/index.js'
+import process from '../../modules/node_modules/bare-process/index.js'
+import { spawnSync } from '../../modules/node_modules/bare-subprocess/index.js'
+import fs, { mkdtempSync, mkdirSync, writeFileSync, rmSync, existsSync } from '../../modules/node_modules/bare-fs/index.js'
+import { join, dirname, resolve } from '../../modules/node_modules/bare-path/index.js'
+import os, { tmpdir } from '../../modules/node_modules/bare-os/index.js'
+import { fileURLToPath } from '../../modules/node_modules/bare-url/index.js'
+import Bundle from '../../modules/node_modules/bare-bundle/index.js'
+import { openRepo, p2pgitBackend } from '../../modules/pear-full-square/mycelium-git/index.js'
+import { asked, drop, nameOf, layer } from '../../modules/pear-full-square/mrepo-base-request/index.js'
+import { ask, viewOf, start, commissioned } from '../../modules/pear-full-square/mrepo-base-runtime/index.js'
+import { storeOf, placed, carried, contracts } from '../../modules/pear-full-square/mrepo-base-avro-registry/index.js'
+import { avro } from '../../modules/pear-full-square/mycelium-value/index.js'
+import { primitiveOf } from '../../modules/pear-full-square/mycelium-avro/index.js'
+
+const pkg = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms))
+const alive = pid => spawnSync('kill', ['-0', String(pid)], { stdio: 'ignore' }).status === 0
+const SOURCES = resolve(process.env.SOURCES || join(pkg, '..', '..', 'sources'))
+const BOOT = join(SOURCES, 'haiccing', 'base-component-boot.bundle')
+const have = existsSync(BOOT) && existsSync(join(SOURCES, 'haiccing', 'base-component-avro-registry.bundle'))
+
+// A package placed in the install's store after the boot: a bundle of the
+// test's own, its type files given.
+function place (work, name, files) {
+  const b = new Bundle()
+  for (const [p, v] of Object.entries(files)) b.write(p, Buffer.from(JSON.stringify(v)))
+  const f = join(storeOf(work), `${name}.bundle`)
+  mkdirSync(dirname(f), { recursive: true })
+  writeFileSync(f, b.toBuffer())
+}
+const EXTRA = { type: 'record', name: 'haiccing.testExtra.note', doc: 'A note, the test\'s own.', fields: [{ name: 'text', type: 'string', doc: 'what it says' }] }
+
+test('the registry deployed by a boot of the test\'s own: its main loaded from the store, every type a contract; asked by requests; a package placed since loaded, one that is no contract and a changed type refused', { timeout: 240000, skip: !have }, async (t) => {
+  const work = mkdtempSync(join(tmpdir(), 'registry-deployed-'))
+  const boot = viewOf(work, 'boot')
+  const registry = viewOf(work, 'local/avro-registry')
+  try {
+    const r = spawnSync(os.execPath(), [BOOT, `--work=${work}`, `--sources=folder:${SOURCES}`], { stdio: ['ignore', 'pipe', 'pipe'] })
+    t.is(r.status, 0, `the boot, from the sources: done ${r.stderr.toString()}`)
+    const repo = openRepo(p2pgitBackend(join(boot, '.git'), { fs }))
+    // A request as the haicc command drops one, at the boot mrepo; its
+    // answer read from its outbox under its offset. The first waits behind
+    // the boot hook, the registry's deploy in it.
+    const typed = async (line, tries = 900) => {
+      const offset = drop(boot, 'local/boot', asked(line, { from: 'terminal', to: 'local/boot', reply: '/haicc/terminal' }))
+      let v = null
+      for (let i = 0; i < tries && !v; i++) { v = await layer({ repo }, 'outbox').read(nameOf(offset)).then(x => x.value, () => null); if (!v) await wait(100) }
+      return v?.returned ?? null
+    }
+    const listed = await typed('haicc avro-registry avro-registry/types')
+    const rs = await ask({ repo: registry, op: 'status' })
+    t.alike([rs?.repository.uri, existsSync(join(registry, '.git'))], ['local/avro-registry', true], 'deployed by the boot\'s hook, at its fixed position, its runtime running')
+
+    // its main, read in its repository: every type the store's packages declare, each its package's bytes
+    const rrepo = openRepo(p2pgitBackend(join(registry, '.git'), { fs }))
+    const inMain = async () => Object.fromEntries(await Promise.all((await rrepo.select('/main/*/*/*')).map(async ([p]) => [p.slice('/main/'.length, -'.avsc'.length), await rrepo.read(p)])))
+    const store = storeOf(work)
+    const declared = placed(store).flatMap(p => carried({ store, pkg: p }))
+    const first = await inMain()
+    t.ok(declared.length >= 3 && declared.every(d => first[d.uri]?.equals(d.bytes)), `its main: a file a type at its URI, for every type the placed packages declare, each its package's bytes (${declared.length})`)
+    t.alike(Object.keys(first).sort(), declared.map(d => d.uri).sort(), 'and nothing else in it')
+    t.absent(existsSync(join(registry, 'main')), 'no folder of its main on disk: its type data is its repository\'s')
+
+    t.alike((await rrepo.select('/avro/types/*/*/*')).map(([p]) => p).sort(), ['attachment', 'record', 'request'].map(n => `/avro/types/haiccing/base-package-runtime/${n}.avsc`), 'its own avro layer: the runtime\'s three essential types, as every mrepo\'s; what its runtime checks by')
+
+    // asked, by requests sent on to it
+    t.alike([listed?.status, listed?.message.split('\n')], ['done', [`${declared.length} types in the schema registry.`, ...declared.map(d => d.uri).sort()]], 'avro-registry/types: what it holds, by URI')
+    const one = await typed('haicc avro-registry avro-registry/get haiccing/base-package-runtime/request')
+    const print = contracts(declared).types.find(c => c.uri === 'haiccing/base-package-runtime/request').fingerprint
+    t.alike([one?.status, one?.message.split('\n'), one?.attachments.map(a => [a.name, a.type, a.at])], ['done', [`haiccing/base-package-runtime/request: ${JSON.parse(first['haiccing/base-package-runtime/request'].toString()).doc}`, `Its fingerprint: ${print}.`], [['haiccing/base-package-runtime/request', 'avro/string', null]]], 'avro-registry/get: the request, what it is, its fingerprint the type\'s; its schema attached, the wrapper back through the boot mrepo')
+    // (its content: avro/string's bytes, the text's length then the text; the same text as the file in its main)
+    const schemaText = avro(primitiveOf('avro/string')).decode(Buffer.from(one?.attachments[0].content ?? '', 'base64'))
+    t.is(schemaText, first['haiccing/base-package-runtime/request'].toString(), 'its content the bytes of the schema\'s text, the same text as the file in its main')
+    const none = await typed('haicc avro-registry avro-registry/get haiccing/base-package-runtime/nope')
+    t.alike([none?.status, none?.message.split('\n')[1].split(' (')[0]], ['failed', 'unknown type: haiccing/base-package-runtime/nope'], 'one it does not hold: failed, said')
+    const again = await typed('haicc avro-registry avro-registry/load')
+    t.alike([again?.status, again?.message.split('\n')[1]], ['done', 'In its main: 0 added, 0 written again (the same schema, its descriptions edited), the rest as they were.'], 'avro-registry/load again: nothing to write, its commission loaded it')
+
+    // its runtime restarted: its commission runs again, its load adds nothing
+    t.ok((await ask({ repo: registry, op: 'stop' }))?.stopping, 'its runtime asked to stop')
+    for (let i = 0; i < 100 && alive(rs.pid); i++) await wait(100)
+    const back = await start({ repo: registry })
+    t.ok(back?.pid && back.pid !== rs.pid, 'started again, from its own packages')
+    t.alike(await commissioned({ repo: registry }), { state: 'done' }, 'its commission run again: done')
+    const loads = []
+    for (const n of await layer({ repo: rrepo }, 'request/done').list()) { const v = (await layer({ repo: rrepo }, 'request/done').read(n)).value; if (v.command === 'avro-registry/load' && v.reply === null) loads.push(v.returned.message.split('\n')[1]) }
+    t.alike(loads, ['In its main: ' + declared.length + ' added, 0 written again (the same schema, its descriptions edited), the rest as they were.', 'In its main: 0 added, 0 written again (the same schema, its descriptions edited), the rest as they were.'], 'its commission\'s load, twice: at its deploy everything added, at its restart nothing')
+
+    // a package placed since: loaded as a difference
+    place(work, 'haiccing/test-extra', { '/types/note.avsc': EXTRA })
+    const more = await typed('haicc avro-registry avro-registry/load')
+    t.alike([more?.status, more?.message.split('\n')[1], (await inMain())['haiccing/test-extra/note'] !== undefined], ['done', 'In its main: 1 added, 0 written again (the same schema, its descriptions edited), the rest as they were.', true], 'a package placed since: its type added, the rest as they were')
+    // strict: one that is no contract, nothing loaded
+    place(work, 'haiccing/test-loose', { '/types/bare.avsc': { type: 'record', name: 'haiccing.testLoose.bare', fields: [] } })
+    const strict = await typed('haicc avro-registry avro-registry/load')
+    t.alike([strict?.status, strict?.message.split('\n').slice(1, 3)], ['failed', ['not loaded: 1 type file is no contract, of ' + (declared.length + 2) + ' in the store (strict: nothing loaded)', 'haiccing/test-loose/bare: not documented throughout (a doc on the type and on every field, all the way down)']], 'a type file that is no contract: failed, said, strict')
+    rmSync(join(store, 'haiccing', 'test-loose.bundle'))
+    // a schema never changes: another fingerprint under a URI it holds, refused
+    place(work, 'haiccing/test-extra', { '/types/note.avsc': { ...EXTRA, fields: [...EXTRA.fields, { name: 'more', type: 'long', doc: 'one more' }] } })
+    const changed = await typed('haicc avro-registry avro-registry/load')
+    t.alike([changed?.status, changed?.message.split('\n')[1], JSON.parse((await inMain())['haiccing/test-extra/note'].toString()).fields.length], ['failed', 'not loaded: 1 type changed under a URI the registry holds (a schema never changes; strict: nothing loaded)', 1], 'its schema changed in its package: refused, what it held as it was')
+    // its descriptions alone edited: the same schema, written again
+    place(work, 'haiccing/test-extra', { '/types/note.avsc': { ...EXTRA, doc: 'A note, said better.' } })
+    const said = await typed('haicc avro-registry avro-registry/load')
+    t.alike([said?.status, said?.message.split('\n')[1], JSON.parse((await inMain())['haiccing/test-extra/note'].toString()).doc], ['done', 'In its main: 0 added, 1 written again (the same schema, its descriptions edited), the rest as they were.', 'A note, said better.'], 'its description edited: the same fingerprint, written again')
+  } finally {
+    // whatever happened: its runtimes stopped (the registry's, the boot's), then its folder removed
+    for (const d of [registry, boot]) {
+      const s = await ask({ repo: d, op: 'status' }).catch(() => null)
+      if (!s?.pid) continue
+      await ask({ repo: d, op: 'stop' }).catch(() => null)
+      for (let i = 0; i < 100 && alive(s.pid); i++) await wait(100)
+      if (alive(s.pid)) { try { os.kill(s.pid, 'SIGTERM') } catch {} }
+      t.absent(alive(s.pid), `nothing left running: ${d.slice(work.length + 1)}`)
+    }
+    rmSync(work, { recursive: true, force: true })
+  }
+})

@@ -1,0 +1,13 @@
+{
+  "description": "Every test: the package's, and the modules' own (the code it carries).",
+  "tests": [
+    "mounted",
+    "configured",
+    "deployed",
+    "info",
+    "code",
+    "mrepo",
+    "package",
+    "modules"
+  ]
+}

@@ -1,0 +1,14 @@
+# test/
+
+The tests of mrepo-base-execute, a section per file, each test by its name.
+
+## `execute.test.js`
+
+- execute: its action run on its own branches, squashed into each target; the request returned, done, with what the action says
+- failed: what stopped it said, its causes; nothing of it kept; an action that says nothing, one that logs data
+- from the inbox: refused as it executes while its protocol is not active; active: run, sent back
+- a command run in the execution: its answer its own, the flags in force with it; a continuation
+- sent on: the command in a request of its own, the flags in force in its line; the principal waiting; returned with the answer, the request it became linked
+- a job waited for: the request parked, the runtime free; resumed with what the job returned
+- attached: a value written as the wrapper, its content the value's bytes; handed to an action as a value; one that does not fit fails the request whole
+- executed: a request returned elsewhere handed over as execute hands one; failed: a runtime's error in the request executing

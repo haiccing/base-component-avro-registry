@@ -1,0 +1,4 @@
+# commission: run by the runtime as it starts (a deploy; again at a restart, its lines idempotent); the deploy waits for it
+# its type data: every type of the install's placed packages, each checked as a contract, strictly, into its main
+avro-registry/load
+info/extract

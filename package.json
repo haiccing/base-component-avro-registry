@@ -1,0 +1,23 @@
+{
+  "name": "base-component-avro-registry",
+  "description": "Component: the schema registry, the avro-registry mrepo: an install's core types, each checked as a contract, in its main; a fixture of the install, deployed by the boot.",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "main": "main.js",
+  "modules": [
+    "pear-full-square/mrepo-base-avro-registry",
+    "pear-full-square/mrepo-base-request",
+    "pear-full-square/mrepo-base-runtime",
+    "pear-full-square/mycelium-git",
+    "pear-full-square/mrepo-base-info",
+    "pear-full-square/pkgm-base-check"
+  ],
+  "template": {
+    "repository": "haiccing/base-docs-package",
+    "commit": "4b50b9419a61e86dfba09d2aec36565e81d0a458"
+  },
+  "scripts": {
+    "test": "bare test/run.js"
+  }
+}

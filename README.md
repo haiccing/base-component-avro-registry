@@ -1,0 +1,56 @@
+# base-component-avro-registry
+
+The schema registry: an install's core types, each checked as a contract, the authoritative point for schemas.
+
+A fixture of the install, an mrepo of its own at a fixed position,
+`local/avro-registry`. It holds every core type the install's placed
+packages declare in its `main`, a file a type at its URI. The boot
+deploys it; its commission loads it from the store, strictly. Its
+protocol, `avro-registry`: `load` builds or refreshes its type data,
+`types` lists it, `get` reads one type.
+
+## Links
+
+- [load](modules/pear-full-square/mrepo-base-avro-registry/external/load/)
+- [types](modules/pear-full-square/mrepo-base-avro-registry/external/types/)
+- [get](modules/pear-full-square/mrepo-base-avro-registry/external/get/)
+- [howto](howto/)
+- [mrepo](mrepo/)
+- [test](test/)
+- [test-reports](test-reports/)
+- [modules](modules/)
+
+## Included packages
+
+- [base-package-runtime](../base-package-runtime/)
+- [base-package-protocol](../base-package-protocol/)
+- [base-package-info](../base-package-info/)
+
+## Config
+
+The `avro-registry` protocol's, in `protocol.js`; no state, no default action.
+
+| action | offered at | arguments |
+|---|---|---|
+| `load` | the mrepo itself (`.`) | none |
+| `types` | the mrepo itself (`.`) | none |
+| `get` | any URI (`**`): the type's URI, written where the URI is | none |
+
+## Deploying
+
+By the boot mrepo's own boot hook, before anything is taken in:
+
+```
+boot/deploy avro-registry haiccing/base-component-avro-registry
+```
+
+A fixture: its position fixed, `local/avro-registry`, the same in every
+install.
+
+## Package
+
+- `protocol.js`: the `avro-registry` protocol, its config and its
+  actions, from `mrepo-base-avro-registry`.
+- `mrepo/`: its list, its boot hook and its commission.
+- `howto/`: `registry`, its actions on an install.
+- `main.js`: the dispatcher, the bundle's main, generated.
