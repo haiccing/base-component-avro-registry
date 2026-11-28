@@ -1,8 +1,8 @@
 {
   "package": "haiccing/base-component-avro-registry",
-  "content": "18acec24b8c5ed14e50fb564d958aad254bfc9e0b21a7e2284bc313fd6c6b2e7",
+  "content": "94065a3d1d4b4a6c6f10014c27349628a97c963278581f6bad62da09f079a4d6",
   "bare": "v1.36.0",
-  "date": "2026-11-28T21:05:04.446Z",
+  "date": "2026-11-28T22:14:44.980Z",
   "set": "full",
   "ok": true,
   "units": [
@@ -114,12 +114,12 @@
       "unit": "/test/modules/pear-full-square/mrepo-base-execute",
       "ok": true,
       "tests": {
-        "passed": 8,
-        "total": 8
+        "passed": 9,
+        "total": 9
       },
       "asserts": {
-        "passed": 53,
-        "total": 53
+        "passed": 57,
+        "total": 57
       },
       "failures": []
     },
@@ -140,12 +140,12 @@
       "unit": "/test/modules/pear-full-square/mrepo-base-request",
       "ok": true,
       "tests": {
-        "passed": 31,
-        "total": 31
+        "passed": 33,
+        "total": 33
       },
       "asserts": {
-        "passed": 321,
-        "total": 321
+        "passed": 325,
+        "total": 325
       },
       "failures": []
     },
@@ -153,12 +153,12 @@
       "unit": "/test/modules/pear-full-square/mrepo-base-runtime",
       "ok": true,
       "tests": {
-        "passed": 7,
-        "total": 7
+        "passed": 11,
+        "total": 11
       },
       "asserts": {
-        "passed": 41,
-        "total": 41
+        "passed": 65,
+        "total": 65
       },
       "failures": []
     },
