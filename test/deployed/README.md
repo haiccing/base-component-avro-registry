@@ -12,7 +12,9 @@ repository read. Its runtimes stopped and the folder removed after.
 - **Deployed by the boot's hook**, at its fixed position, its runtime
   running.
 - **Its `main`**, read in its repository: a file a type at its URI for
-  every type the placed packages declare, each its package's bytes, and
+  every type the packages in the sources declare (the platform's and a
+  second folder of the test's own, given to the boot), each its
+  package's bytes, and
   nothing else; no folder of it on disk. Its own `avro` layer: the
   runtime's three essential types.
 - **`types`, `get`, `load` again**, by requests sent on to it: what it
@@ -21,8 +23,8 @@ repository read. Its runtimes stopped and the folder removed after.
   hold, failed, said; nothing to write.
 - **Its runtime restarted**: its commission runs again, its load adds
   nothing.
-- **A package placed since**: its type added by a load, the rest as
-  they were.
+- **A package in the sources since** (the test's own folder): its type
+  added by a load, the rest as they were.
 - **Strict**: a type file that is no contract, nothing loaded, said.
 - **A schema never changes**: another fingerprint under a URI it holds
   refused, what it held as it was; its description alone edited, the

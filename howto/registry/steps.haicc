@@ -6,7 +6,7 @@ avro-registry avro-registry/types
 avro-registry avro-registry/get haiccing/base-package-runtime/attachment
 # expect: Its fingerprint:
 # expect: haiccing/base-package-runtime/attachment:
-# step: refreshed: the store gone through again, nothing new
+# step: refreshed: the sources gone through again, nothing new
 avro-registry avro-registry/load
 # expect: Loaded: the schema registry holds
 # expect: 0 added, 0 written again

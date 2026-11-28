@@ -3,9 +3,11 @@
 The schema registry: an install's core types, each checked as a contract, the authoritative point for schemas.
 
 A fixture of the install, an mrepo of its own at a fixed position,
-`local/avro-registry`. It holds every core type the install's placed
-packages declare in its `main`, a file a type at its URI. The boot
-deploys it; its commission loads it from the store, strictly. Its
+`local/avro-registry`. It holds every core type the packages in the
+install's sources declare (the packages that can be loaded, not only
+those loaded) in its `main`, a file a type at its URI. The boot deploys
+it; its commission loads it from the sources, strictly: the folders its
+packages manifest records. Its
 protocol, `avro-registry`: `load` builds or refreshes its type data,
 `types` lists it, `get` reads one type.
 

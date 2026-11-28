@@ -14,8 +14,9 @@ standing in for its `main`.
 - **Its config, value by value**: the package that brings it; `load`
   and `types` at the mrepo itself, `get` at any URI; no default, no
   arguments, no state, no target.
-- **`load`**: strict, a placed type file that is no contract and
-  nothing is loaded, said; then a placed package's type into its
+- **`load`**: from a sources folder its packages manifest records;
+  strict, a type file that is no contract and nothing is loaded, said;
+  then a package's type into its
   `main`; again, nothing written; its schema changed in its package:
   refused.
 - **`types`**: the types there, by URI.

@@ -2,26 +2,27 @@
 // loads through the dispatcher's /protocol entry (imported here directly:
 // this test is itself run by the dispatcher), its config value by value,
 // and each action run on a minimal execution: a work folder written for
-// the test, a package placed in its store, a map standing in for its main. No mrepo is built. Every action
+// the test, a package in a sources folder its packages manifest records, a map standing in for its main. No mrepo is built. Every action
 // the config names must be run here: the last test fails when one was
 // left out.
 import test from '../../modules/node_modules/brittle/index.js'
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync, existsSync } from '../../modules/node_modules/bare-fs/index.js'
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync } from '../../modules/node_modules/bare-fs/index.js'
 import { join } from '../../modules/node_modules/bare-path/index.js'
 import { tmpdir } from '../../modules/node_modules/bare-os/index.js'
 import Bundle from '../../modules/node_modules/bare-bundle/index.js'
 import * as mounted from '../../protocol.js'
 
 const P = 'avro-registry'
-// An execution as an action sees it: its work folder, its log, its steps,
-// and its repository, here a map of what its main holds.
-const execution = (work, main = new Map()) => ({
-  runtime: { work },
+// An execution as an action sees it: its log, its steps, and its
+// repository, here a map of what its main holds, and its packages manifest
+// recording the sources folder.
+const execution = (src, main = new Map()) => ({
+  runtime: {},
   main,
   log: function (level, event, line) { if (typeof line !== 'string') throw new Error('not a log entry: a line'); (this.entries ??= []).push({ level, event, line }) },
   step: async function (event, line, fn) { const r = await fn(); (this.entries ??= []).push({ level: 'verbose', event, line: typeof line === 'function' ? line(r) : line }); return r },
   select: async () => [...main.keys()].sort().map(k => [k, {}]),
-  read: async path => main.get(path),
+  read: async path => (path === '/packages/manifest.json' ? Buffer.from(JSON.stringify({ packages: {}, sources: [`folder:${src}`] })) : main.get(path)),
   put: (path, bytes) => { main.set(path, Buffer.from(bytes)) }
 })
 const ran = new Set()
@@ -54,23 +55,30 @@ test('its config, value by value', (t) => {
   }
 })
 
-test('load, types, get: a placed package\'s type into the registry\'s main, checked as a contract; listed, read; one that is no contract and nothing is loaded', async (t) => {
+test('load, types, get: a package\'s type in the sources into the registry\'s main, checked as a contract; listed, read; one that is no contract and nothing is loaded', async (t) => {
   const work = mkdtempSync(join(tmpdir(), 'registry-mounted-'))
   const place = (name, files) => {
     const b = new Bundle()
     for (const [p, v] of Object.entries(files)) b.write(p, Buffer.from(JSON.stringify(v)))
-    mkdirSync(join(work, 'packages', name, '..'), { recursive: true })
-    writeFileSync(join(work, 'packages', `${name}.bundle`), b.toBuffer())
+    const org = name.split('/')[0]
+    mkdirSync(join(work, org), { recursive: true })
+    writeFileSync(join(work, `${name}.bundle`), b.toBuffer())
+    const mf = join(work, org, 'manifest.json')
+    const m = existsSync(mf) ? JSON.parse(readFileSync(mf, 'utf8')) : { packages: {} }
+    m.packages[name] = { file: `${name}.bundle` }
+    writeFileSync(mf, JSON.stringify(m))
   }
   try {
     const answer = { type: 'record', name: 'haiccing.base.answer', doc: 'An answer.', fields: [{ name: 'a', type: 'string', doc: 'what is answered' }] }
     place('haiccing/base', { '/types/answer.avsc': answer })
     place('haiccing/loose', { '/types/bare.avsc': { type: 'record', name: 'haiccing.loose.bare', fields: [] } })
     const exec = execution(work)
-    await t.exception(act('load', exec, { protocol: P, action: 'load', uri: ['.'] }), /not loaded: 1 type file is no contract, of 2 in the store \(strict: nothing loaded\)\nhaiccing\/loose\/bare: not documented throughout/, 'strict: one that is no contract, said')
+    await t.exception(act('load', exec, { protocol: P, action: 'load', uri: ['.'] }), /not loaded: 1 type file is no contract, of 2 in the sources \(strict: nothing loaded\)\nhaiccing\/loose\/bare: not documented throughout/, 'strict: one that is no contract, said')
     t.is(exec.main.size, 0, 'and nothing loaded')
-    rmSync(join(work, 'packages', 'haiccing', 'loose.bundle'))
-    t.is(await act('load', exec, { protocol: P, action: 'load', uri: ['.'] }), 'Loaded: the schema registry holds the 1 type of the 1 package in the store, each a contract.\nIn its main: 1 added, 0 written again (the same schema, its descriptions edited), the rest as they were.', 'load: the type into its main, said')
+    rmSync(join(work, 'haiccing', 'loose.bundle'))
+    const mf = join(work, 'haiccing', 'manifest.json')
+    const m = JSON.parse(readFileSync(mf, 'utf8')); delete m.packages['haiccing/loose']; writeFileSync(mf, JSON.stringify(m))
+    t.is(await act('load', exec, { protocol: P, action: 'load', uri: ['.'] }), 'Loaded: the schema registry holds the 1 type of the 1 package in the sources, each a contract.\nIn its main: 1 added, 0 written again (the same schema, its descriptions edited), the rest as they were.', 'load: the type into its main, said')
     t.alike([[...exec.main.keys()], existsSync(join(work, 'mrepos'))], [['/main/haiccing/base/answer.avsc'], false], 'a file a type at its URI in its main; no folder written')
     t.ok((await act('load', exec, { protocol: P, action: 'load', uri: ['.'] })).includes(': 0 added, 0 written again'), 'again: nothing written')
     place('haiccing/base', { '/types/answer.avsc': { ...answer, fields: [] } })
