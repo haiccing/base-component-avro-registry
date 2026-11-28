@@ -1,8 +1,8 @@
 {
   "package": "haiccing/base-component-avro-registry",
-  "content": "bd2eded445532f4da933956f4aa56b5a77d17164a955ee4e3ff35635ae30a3b8",
+  "content": "015e90640972100380e5ecbbc99c4080a4740b4a59244f46101f7ff275b7076e",
   "bare": "v1.36.0",
-  "date": "2026-11-28T00:15:04.819Z",
+  "date": "2026-11-28T08:28:55.348Z",
   "set": "full",
   "ok": true,
   "units": [
@@ -131,8 +131,8 @@
         "total": 11
       },
       "asserts": {
-        "passed": 93,
-        "total": 93
+        "passed": 92,
+        "total": 92
       },
       "failures": []
     },
@@ -237,19 +237,6 @@
       "asserts": {
         "passed": 16,
         "total": 16
-      },
-      "failures": []
-    },
-    {
-      "unit": "/test/modules/pear-full-square/mycelium-value-avro",
-      "ok": true,
-      "tests": {
-        "passed": 8,
-        "total": 8
-      },
-      "asserts": {
-        "passed": 57,
-        "total": 57
       },
       "failures": []
     },

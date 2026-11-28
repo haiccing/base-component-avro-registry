@@ -16,8 +16,9 @@ repository read. Its runtimes stopped and the folder removed after.
   nothing else; no folder of it on disk. Its own `avro` layer: the
   runtime's three essential types.
 - **`types`, `get`, `load` again**, by requests sent on to it: what it
-  holds by URI; the request with its fingerprint, attached where it is
-  in its `main`; one it does not hold, failed, said; nothing to write.
+  holds by URI; the request with its fingerprint, its schema attached as
+  a text, the same text as the file in its `main`; one it does not
+  hold, failed, said; nothing to write.
 - **Its runtime restarted**: its commission runs again, its load adds
   nothing.
 - **A package placed since**: its type added by a load, the rest as
