@@ -14,7 +14,7 @@ import os, { tmpdir } from '../../modules/node_modules/bare-os/index.js'
 import { fileURLToPath } from '../../modules/node_modules/bare-url/index.js'
 import Bundle from '../../modules/node_modules/bare-bundle/index.js'
 import { openRepo, p2pgitBackend } from '../../modules/pear-full-square/mycelium-git/index.js'
-import { asked, drop, nameOf, layer } from '../../modules/pear-full-square/mrepo-base-request/index.js'
+import { asked, drop, nameOf, layer, OUTBOX_LAYER } from '../../modules/pear-full-square/mrepo-base-request/index.js'
 import { ask, viewOf, start, commissioned } from '../../modules/pear-full-square/mrepo-base-runtime/index.js'
 import { available, carried, contracts } from '../../modules/pear-full-square/mrepo-base-avro-registry/index.js'
 import { avro } from '../../modules/pear-full-square/mycelium-value/index.js'
@@ -62,9 +62,9 @@ test('the registry deployed by a boot of the test\'s own: its main loaded from t
     // answer read from its outbox under its offset. The first waits behind
     // the boot hook, the registry's deploy in it.
     const typed = async (line, tries = 900) => {
-      const offset = drop(boot, 'local/boot', asked(line, { from: 'terminal', to: 'local/boot', reply: '/haicc/terminal' }))
+      const offset = drop(boot, asked(line, { from: 'terminal', to: 'local/boot', reply: '/haicc/terminal' }))
       let v = null
-      for (let i = 0; i < tries && !v; i++) { v = await layer({ repo }, 'outbox').read(nameOf(offset)).then(x => x.value, () => null); if (!v) await wait(100) }
+      for (let i = 0; i < tries && !v; i++) { v = await layer({ repo }, OUTBOX_LAYER).read(nameOf(offset)).then(x => x.value, () => null); if (!v) await wait(100) }
       return v?.returned ?? null
     }
     const listed = await typed('haicc avro-registry avro-registry/types')
