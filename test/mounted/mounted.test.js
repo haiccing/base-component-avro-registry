@@ -11,6 +11,7 @@ import { join } from '../../modules/node_modules/bare-path/index.js'
 import { tmpdir } from '../../modules/node_modules/bare-os/index.js'
 import Bundle from '../../modules/node_modules/bare-bundle/index.js'
 import * as mounted from '../../protocol.js'
+import { schemaRead } from '../../modules/pear-full-square/mrepo-base-runtime/index.js'
 
 const P = 'avro-registry'
 // An execution as an action sees it: its log, its steps, and its
@@ -21,7 +22,7 @@ const execution = (src, main = new Map()) => ({
   main,
   log: function (level, event, line) { if (typeof line !== 'string') throw new Error('not a log entry: a line'); (this.entries ??= []).push({ level, event, line }) },
   step: async function (event, line, fn) { const r = await fn(); (this.entries ??= []).push({ level: 'verbose', event, line: typeof line === 'function' ? line(r) : line }); return r },
-  select: async () => [...main.keys()].sort().map(k => [k, {}]),
+  select: async pattern => [...main.keys()].filter(k => k.split('/').length === pattern.split('/').length).sort().map(k => [k, {}]),
   read: async path => (path === '/packages/manifest.json' ? Buffer.from(JSON.stringify({ packages: {}, sources: [`folder:${src}`] })) : main.get(path)),
   put: (path, bytes) => { main.set(path, Buffer.from(bytes)) }
 })
@@ -86,7 +87,7 @@ test('load, types, get: a package\'s type in the sources into the registry\'s ma
     t.is(await act('types', exec, { protocol: P, action: 'types', uri: ['.'] }), '1 type in the schema registry.\nhaiccing/base/answer', 'types: by URI')
     const one = await act('get', exec, { protocol: P, action: 'get', uri: ['main', 'haiccing/base/answer'] })
     t.ok(/^haiccing\/base\/answer: An answer\.\nIts fingerprint: [0-9a-f]{16}\.$/.test(one.message), 'get: what it is, its fingerprint')
-    t.alike([one.attachments.map(a => [a.name, a.type]), JSON.parse(one.attachments[0].value)], [[['haiccing/base/answer', 'avro/string']], answer], 'its schema attached, a text, as it is stored')
+    t.alike([one.attachments.map(a => [a.name, a.type]), JSON.parse(schemaRead(one.attachments[0].content).text)], [[['haiccing/base/answer', 'haiccing/base-component-avro-registry/schema']], answer], 'its schema attached by the registry\'s type, the wrapper built, as it is stored')
   } finally { rmSync(work, { recursive: true, force: true }) }
 })
 

@@ -17,8 +17,7 @@ import { openRepo, p2pgitBackend } from '../../modules/pear-full-square/mycelium
 import { asked, drop, nameOf, layer, OUTBOX_LAYER } from '../../modules/pear-full-square/mrepo-base-request/index.js'
 import { ask, viewOf, start, commissioned } from '../../modules/pear-full-square/mrepo-base-runtime/index.js'
 import { available, carried, contracts } from '../../modules/pear-full-square/mrepo-base-avro-registry/index.js'
-import { avro } from '../../modules/pear-full-square/mycelium-value/index.js'
-import { primitiveOf } from '../../modules/pear-full-square/mycelium-avro/index.js'
+import { schemaRead } from '../../modules/pear-full-square/mrepo-base-runtime/index.js'
 
 const pkg = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms))
@@ -73,23 +72,24 @@ test('the registry deployed by a boot of the test\'s own: its main loaded from t
 
     // its main, read in its repository: every type the sources' packages declare, each its package's bytes
     const rrepo = openRepo(p2pgitBackend(join(registry, '.git'), { fs }))
-    const inMain = async () => Object.fromEntries(await Promise.all((await rrepo.select('/main/*/*/*')).map(async ([p]) => [p.slice('/main/'.length, -'.avsc'.length), await rrepo.read(p)])))
+    // (a type of three parts, a declared variant of four: types/ at any depth)
+    const inMain = async () => Object.fromEntries(await Promise.all([...await rrepo.select('/main/*/*/*'), ...await rrepo.select('/main/*/*/*/*')].filter(([p]) => p.endsWith('.avsc')).map(async ([p]) => [p.slice('/main/'.length, -'.avsc'.length), await rrepo.read(p)])))
     const declared = available([SOURCES, extra]).flatMap(p => carried(p))
     const first = await inMain()
     t.ok(declared.length >= 3 && declared.every(d => first[d.uri]?.equals(d.bytes)), `its main: a file a type at its URI, for every type the packages in the sources declare (not only those placed), each its package's bytes (${declared.length})`)
     t.alike(Object.keys(first).sort(), declared.map(d => d.uri).sort(), 'and nothing else in it')
     t.absent(existsSync(join(registry, 'main')), 'no folder of its main on disk: its type data is its repository\'s')
 
-    t.alike((await rrepo.select('/avro/types/*/*/*')).map(([p]) => p).sort(), ['attachment', 'record', 'request'].map(n => `/avro/types/haiccing/base-package-runtime/${n}.avsc`), 'its own avro layer: the runtime\'s three essential types, as every mrepo\'s; what its runtime checks by')
+    t.alike([(await rrepo.select('/avro/types/*/*/*')).length, JSON.parse((await rrepo.read('/avro/variants/haicc/inbox.json')).toString())], [0, { type: 'haiccing/base-package-runtime/request/record' }], 'its own avro layer: no types laid in (nothing preloaded), the runtime\'s variants, as every mrepo\'s: the inbox\'s a record carrying a request')
+    t.ok(declared.some(d => d.uri === 'haiccing/base-component-avro-registry/schema'), 'its own type among them: the schema it attaches, gathered as any package\'s')
 
     // asked, by requests sent on to it
     t.alike([listed?.status, listed?.message.split('\n')], ['done', [`${declared.length} types in the schema registry.`, ...declared.map(d => d.uri).sort()]], 'avro-registry/types: what it holds, by URI')
     const one = await typed('haicc avro-registry avro-registry/get haiccing/base-package-runtime/request')
     const print = contracts(declared).types.find(c => c.uri === 'haiccing/base-package-runtime/request').fingerprint
-    t.alike([one?.status, one?.message.split('\n'), one?.attachments.map(a => [a.name, a.type, a.at])], ['done', [`haiccing/base-package-runtime/request: ${JSON.parse(first['haiccing/base-package-runtime/request'].toString()).doc}`, `Its fingerprint: ${print}.`], [['haiccing/base-package-runtime/request', 'avro/string', null]]], 'avro-registry/get: the request, what it is, its fingerprint the type\'s; its schema attached, the wrapper back through the boot mrepo')
-    // (its content: avro/string's bytes, the text's length then the text; the same text as the file in its main)
-    const schemaText = avro(primitiveOf('avro/string')).decode(Buffer.from(one?.attachments[0].content ?? '', 'base64'))
-    t.is(schemaText, first['haiccing/base-package-runtime/request'].toString(), 'its content the bytes of the schema\'s text, the same text as the file in its main')
+    t.alike([one?.status, one?.message.split('\n'), one?.attachments.map(a => [a.name, a.type, a.at])], ['done', [`haiccing/base-package-runtime/request: ${JSON.parse(first['haiccing/base-package-runtime/request'].toString()).doc}`, `Its fingerprint: ${print}.`], [['haiccing/base-package-runtime/request', 'haiccing/base-component-avro-registry/schema', null]]], 'avro-registry/get: the request, what it is, its fingerprint the type\'s; its schema attached by the registry\'s type, the wrapper back through the boot mrepo')
+    // (its content: the schema type's binary, a record of one string, read by the runtime's fixed reader; the same text as the file in its main)
+    t.is(schemaRead(one?.attachments[0].content ?? '').text, first['haiccing/base-package-runtime/request'].toString(), 'its content read by the fixed reader: the schema\'s text, the same as the file in its main')
     const none = await typed('haicc avro-registry avro-registry/get haiccing/base-package-runtime/nope')
     t.alike([none?.status, none?.message.split('\n')[1].split(' (')[0]], ['failed', 'unknown type: haiccing/base-package-runtime/nope'], 'one it does not hold: failed, said')
     const again = await typed('haicc avro-registry avro-registry/load')

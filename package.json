@@ -10,6 +10,7 @@
     "pear-full-square/mrepo-base-request",
     "pear-full-square/mrepo-base-runtime",
     "pear-full-square/mycelium-git",
+    "pear-full-square/mycelium-avro",
     "pear-full-square/mrepo-base-info",
     "pear-full-square/pkgm-base-check"
   ],

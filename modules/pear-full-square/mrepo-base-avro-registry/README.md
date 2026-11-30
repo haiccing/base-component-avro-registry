@@ -36,7 +36,9 @@ haicc avro-registry avro-registry/get haiccing/base-package-runtime/request
 - **Its type data in its `main`** (the human, 2026-11-27: "the schema
   registry holds the type data in main, it is its visible state"):
   `main/<org>/<package>/<name>.avsc`, a file a type while the file is
-  its only asset; committed with the request that loaded it, its
+  its only asset; a package's `types/` gathered at any depth, a
+  declared variant at its URI (`main/<org>/<package>/<variant>/<name>.avsc`,
+  `haiccing/base-package-runtime/hook/script`); committed with the request that loaded it, its
   history the layer's.
 - **A schema never changes** (the human: "I am happy with refusal";
   "yes fingerprint, as that is what it is for"): a type in the sources
@@ -46,7 +48,11 @@ haicc avro-registry avro-registry/get haiccing/base-package-runtime/request
 - **Asked by a runtime**: a runtime converts by its own mrepo's `avro`
   layer; a type it needs and does not hold it requests here, by
   `avro-registry/get` through the link in that layer
-  (`mrepo-base-runtime`, `request-type`), and keeps it.
+  (`mrepo-base-runtime`, `request-type`), and keeps it. The schema is
+  attached by the type the registry declares for it,
+  `haiccing/base-component-avro-registry/schema`, written by a fixed
+  writer and read by the runtime's fixed reader: nothing preloaded
+  (`external/get`).
 - **Core types only**: variants are not here (the human, 2026-11-27:
   "Variants don't live here, and global visibility of variants is not
   in scope here").

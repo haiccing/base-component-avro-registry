@@ -40,7 +40,7 @@ test('its list of packages, in deploy order, itself last', (t) => {
 
 test('its hooks, file by file, line by line; no service', (t) => {
   t.alike(brought, HOOKS, 'each hook file, its transition, each line its command; none that is not named here')
-  t.is(existsSync(join(pkg, 'mrepo', 'runtime', 'service.json')), false, 'no service state: not service-managed, it answers as soon as its commission is done')
+  t.is(existsSync(join(pkg, 'mrepo', 'runtime', 'service-state')), false, 'no service state topic: not service-managed, it answers as soon as its commission is done')
   t.ok(mounted.protocols['avro-registry'].actions[HOOKS['commission/1'][0].split('/')[1]], 'its commission\'s first line: an action of its own protocol')
   t.alike(Object.entries(HOOKS).filter(([n]) => n.startsWith('boot/')).map(([, c]) => c[2]), ['avro-registry', 'info', 'runtime'], 'activated at boot: its own protocol, info, runtime')
 })

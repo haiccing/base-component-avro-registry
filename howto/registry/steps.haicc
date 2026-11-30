@@ -2,7 +2,7 @@
 avro-registry avro-registry/types
 # expect: haiccing/base-package-runtime/request
 # expect: haiccing/base-package-runtime/record
-# step: one: what it is, its fingerprint, its schema as it is stored
+# step: one: what it is, its fingerprint, its schema attached
 avro-registry avro-registry/get haiccing/base-package-runtime/attachment
 # expect: Its fingerprint:
 # expect: haiccing/base-package-runtime/attachment:

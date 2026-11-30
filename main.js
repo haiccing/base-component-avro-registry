@@ -24,6 +24,7 @@ const UNITS = {
   "/test/mrepo-in-situ": () => Promise.all([import("./test/mrepo-in-situ/run.js")]),
   "/test/package": () => Promise.all([import("./test/package/run.js")]),
   "/test/registry-in-situ": () => Promise.all([import("./test/registry-in-situ/run.js")]),
+  "/test/types": () => Promise.all([import("./test/types/run.js")]),
   "/test/modules/pear-full-square/mrepo-base-avro-registry": () => Promise.all([import("./modules/pear-full-square/mrepo-base-avro-registry/test/avro-registry.test.js")]),
   "/test/modules/pear-full-square/mrepo-base-execute": () => Promise.all([import("./modules/pear-full-square/mrepo-base-execute/test/execute.test.js")]),
   "/test/modules/pear-full-square/mrepo-base-info": () => Promise.all([import("./modules/pear-full-square/mrepo-base-info/test/info.test.js")]),
@@ -44,7 +45,7 @@ const UNITS = {
   "/test/modules/pear-full-square/pkgm-base-check": () => Promise.all([import("./modules/pear-full-square/pkgm-base-check/test/mrepo.test.js"), import("./modules/pear-full-square/pkgm-base-check/test/package.test.js"), import("./modules/pear-full-square/pkgm-base-check/test/patterns.test.js"), import("./modules/pear-full-square/pkgm-base-check/test/rules.test.js"), import("./modules/pear-full-square/pkgm-base-check/test/tests.test.js")]),
 }
 // The test sets: their tests by name (modules: every module's unit tests).
-const SETS = {"/test/full":["mounted","configured","deployed","info","code","mrepo","package","modules"],"/test/validate-in-situ":["registry-in-situ","info-in-situ","mrepo-in-situ"],"/test/validate":["mounted","configured","deployed","info","code","mrepo","package"]}
+const SETS = {"/test/full":["mounted","configured","types","deployed","info","code","mrepo","package","modules"],"/test/validate-in-situ":["registry-in-situ","types","info-in-situ","mrepo-in-situ"],"/test/validate":["mounted","configured","types","deployed","info","code","mrepo","package"]}
 
 // What a target runs: its units (a set, /test/modules, a unit); null: none.
 export function expand (target) {

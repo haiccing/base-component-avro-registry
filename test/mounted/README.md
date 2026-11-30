@@ -21,7 +21,8 @@ standing in for its `main`.
   refused.
 - **`types`**: the types there, by URI.
 - **`get`**: one by its URI: what it is, its fingerprint, its schema as
-  it is stored, attached where it is in its `main`.
+  it is stored, attached by the registry's type, the wrapper built
+  (read back by the runtime's fixed reader).
 - **Nothing forgotten**: the last test fails when the config names an
   action that was not run here, or one that wrote nothing into the
   request's log as it ran.

@@ -17,6 +17,7 @@ protocol, `avro-registry`: `load` builds or refreshes its type data,
 - [types](modules/pear-full-square/mrepo-base-avro-registry/external/types/)
 - [get](modules/pear-full-square/mrepo-base-avro-registry/external/get/)
 - [howto](howto/)
+- [types](types/)
 - [mrepo](mrepo/)
 - [test](test/)
 - [test-reports](test-reports/)
@@ -53,6 +54,9 @@ install.
 
 - `protocol.js`: the `avro-registry` protocol, its config and its
   actions, from `mrepo-base-avro-registry`.
+- `types/`: its core type, `schema`, what `get` attaches (a schema's
+  JSON text), by which the platform gives correct contract
+  information.
 - `mrepo/`: its list, its boot hook and its commission.
 - `howto/`: `registry`, its actions on an install.
 - `main.js`: the dispatcher, the bundle's main, generated.

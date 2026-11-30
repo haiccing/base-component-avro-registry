@@ -21,7 +21,7 @@ const MARK = '/mrepos/'
 test('in the install: the registry at its fixed position, its layers there; every type the packages in the sources declare a contract, what its load takes', { skip: !MREPO || !MREPO.includes(MARK) || !SITU }, (t) => {
   t.alike([MREPO.slice(MREPO.lastIndexOf(MARK) + MARK.length), existsSync(join(MREPO, '.git'))], ['local/avro-registry', true], 'this mrepo is the registry: its fixed position, its repository there')
   const { layers, sources = [] } = JSON.parse(readFileSync(SITU, 'utf8'))
-  t.ok(['main', 'avro'].every(l => layers.includes(l)), 'its layers: main, where its type data is, and avro, what its own runtime checks by')
+  t.ok(['main', 'avro'].every(l => layers.includes(l)), 'its layers: main, where its type data is, and avro, its register of the types and variants it uses')
   t.alike(Object.keys(mounted.protocols['avro-registry'].actions), ['load', 'types', 'get'], 'its protocol, as mounted here')
   const folders = sources.filter(s => s.startsWith('folder:')).map(s => s.slice('folder:'.length))
   t.ok(folders.length > 0, `the sources its packages manifest records: ${folders.join(', ')}`)
@@ -30,5 +30,8 @@ test('in the install: the registry at its fixed position, its layers there; ever
   const declared = packages.flatMap(p => carried(p))
   const checked = contracts(declared)
   t.alike([checked.problems, checked.types.length], [[], declared.length], `every type the packages in the sources declare is a contract (${declared.length}): what its load takes, strictly`)
-  t.ok(['record', 'request', 'attachment'].every(n => declared.some(d => d.uri === `haiccing/base-package-runtime/${n}`)), 'the runtime\'s three among them')
+  t.ok(['record', 'json', 'value-type/json', 'request', 'attachment', 'variant', 'identity', 'script'].every(n => declared.some(d => d.uri === `haiccing/base-package-runtime/${n}`)), 'the runtime\'s types among them')
+  t.ok(declared.some(d => d.uri === 'haiccing/base-package-runtime/hook/script'), 'a type at depth among them: hook/script, a declared variant, gathered by its URI')
+  t.ok(declared.some(d => d.uri === 'haiccing/base-package-service/service-state'), 'the service package\'s type among them')
+  t.ok(declared.some(d => d.uri === 'haiccing/base-component-avro-registry/schema'), 'its own type among them: the schema it attaches, gathered as any package\'s')
 })

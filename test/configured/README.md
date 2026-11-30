@@ -9,7 +9,7 @@ The component's own test: what defines the schema registry's mrepo, its list and
   `boot`, the activations only (`avro-registry`, `info`, `runtime`);
   `commission`, its type data loaded, its info built. A hook file not
   named in the test fails it.
-- **No service**: no service state; it answers as soon as its
+- **No service**: no service state topic (`runtime/service-state`); it answers as soon as its
   commission is done.
 
 ## Not here

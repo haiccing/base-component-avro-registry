@@ -2,6 +2,7 @@
   "description": "The component where it is deployed: run in the running registry (runtime run), its position, its layers and what it would load checked, and what that mrepo made of it.",
   "tests": [
     "registry-in-situ",
+    "types",
     "info-in-situ",
     "mrepo-in-situ"
   ]

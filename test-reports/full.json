@@ -1,8 +1,8 @@
 {
   "package": "haiccing/base-component-avro-registry",
-  "content": "6d557f532deb4e8aac7fa9e64d903885d28c5dd847204cb07befa492b0a54efc",
+  "content": "27839746965519153952bb5f71de72973a8fd3529f7e9ea625cfdad1fc22e7d0",
   "bare": "v1.36.0",
-  "date": "2026-11-29T23:48:28.109Z",
+  "date": "2026-11-30T09:44:34.342Z",
   "set": "full",
   "ok": true,
   "units": [
@@ -33,6 +33,19 @@
       "failures": []
     },
     {
+      "unit": "/test/types",
+      "ok": true,
+      "tests": {
+        "passed": 2,
+        "total": 2
+      },
+      "asserts": {
+        "passed": 11,
+        "total": 11
+      },
+      "failures": []
+    },
+    {
       "unit": "/test/deployed",
       "ok": true,
       "tests": {
@@ -40,8 +53,8 @@
         "total": 1
       },
       "asserts": {
-        "passed": 21,
-        "total": 21
+        "passed": 22,
+        "total": 22
       },
       "failures": []
     },
@@ -101,12 +114,12 @@
       "unit": "/test/modules/pear-full-square/mrepo-base-avro-registry",
       "ok": true,
       "tests": {
-        "passed": 5,
-        "total": 5
+        "passed": 7,
+        "total": 7
       },
       "asserts": {
-        "passed": 35,
-        "total": 35
+        "passed": 41,
+        "total": 41
       },
       "failures": []
     },
@@ -140,12 +153,12 @@
       "unit": "/test/modules/pear-full-square/mrepo-base-request",
       "ok": true,
       "tests": {
-        "passed": 37,
-        "total": 37
+        "passed": 38,
+        "total": 38
       },
       "asserts": {
-        "passed": 355,
-        "total": 355
+        "passed": 369,
+        "total": 369
       },
       "failures": []
     },
@@ -153,12 +166,12 @@
       "unit": "/test/modules/pear-full-square/mrepo-base-runtime",
       "ok": true,
       "tests": {
-        "passed": 11,
-        "total": 11
+        "passed": 12,
+        "total": 12
       },
       "asserts": {
-        "passed": 65,
-        "total": 65
+        "passed": 67,
+        "total": 67
       },
       "failures": []
     },
@@ -170,8 +183,8 @@
         "total": 9
       },
       "asserts": {
-        "passed": 98,
-        "total": 98
+        "passed": 97,
+        "total": 97
       },
       "failures": []
     },
@@ -179,12 +192,12 @@
       "unit": "/test/modules/pear-full-square/mycelium-avro",
       "ok": true,
       "tests": {
-        "passed": 9,
-        "total": 9
+        "passed": 11,
+        "total": 11
       },
       "asserts": {
-        "passed": 73,
-        "total": 73
+        "passed": 86,
+        "total": 86
       },
       "failures": []
     },
@@ -326,8 +339,8 @@
         "total": 28
       },
       "asserts": {
-        "passed": 101,
-        "total": 101
+        "passed": 106,
+        "total": 106
       },
       "failures": []
     }

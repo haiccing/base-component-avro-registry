@@ -15,11 +15,15 @@ repository read. Its runtimes stopped and the folder removed after.
   every type the packages in the sources declare (the platform's and a
   second folder of the test's own, given to the boot), each its
   package's bytes, and
-  nothing else; no folder of it on disk. Its own `avro` layer: the
-  runtime's three essential types.
+  nothing else, its own type, `schema`, among them; no folder of it on
+  disk. Its own `avro` layer: no types laid in (nothing preloaded), the
+  runtime's variants (its inbox's, a record carrying a request,
+  `haiccing/base-package-runtime/request/record`).
 - **`types`, `get`, `load` again**, by requests sent on to it: what it
-  holds by URI; the request with its fingerprint, its schema attached as
-  a text, the same text as the file in its `main`; one it does not
+  holds by URI; the request with its fingerprint, its schema attached
+  by the registry's type (`haiccing/base-component-avro-registry/schema`),
+  read by the runtime's fixed reader, the same text as the file in its
+  `main`; one it does not
   hold, failed, said; nothing to write.
 - **Its runtime restarted**: its commission runs again, its load adds
   nothing.
