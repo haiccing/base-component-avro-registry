@@ -1,8 +1,8 @@
 {
   "package": "haiccing/base-component-avro-registry",
-  "content": "91124173b27a877e51c4aa4f28212ab39c11bbba34c4cc6eeb2ed59065325e73",
+  "content": "6d557f532deb4e8aac7fa9e64d903885d28c5dd847204cb07befa492b0a54efc",
   "bare": "v1.36.0",
-  "date": "2026-11-29T10:26:45.472Z",
+  "date": "2026-11-29T23:48:28.109Z",
   "set": "full",
   "ok": true,
   "units": [
@@ -118,8 +118,8 @@
         "total": 9
       },
       "asserts": {
-        "passed": 65,
-        "total": 65
+        "passed": 67,
+        "total": 67
       },
       "failures": []
     },
@@ -140,12 +140,12 @@
       "unit": "/test/modules/pear-full-square/mrepo-base-request",
       "ok": true,
       "tests": {
-        "passed": 36,
-        "total": 36
+        "passed": 37,
+        "total": 37
       },
       "asserts": {
-        "passed": 343,
-        "total": 343
+        "passed": 355,
+        "total": 355
       },
       "failures": []
     },
