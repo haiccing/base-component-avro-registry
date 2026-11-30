@@ -14,6 +14,9 @@ import * as mounted from '../../protocol.js'
 import { schemaRead } from '../../modules/pear-full-square/mrepo-base-runtime/index.js'
 
 const P = 'avro-registry'
+const MANIFEST_AT = '/packages/manifest/1762732800000.json'
+// what its main holds: its latest record's types, by URI
+const heldIn = main => { const last = [...main.keys()].sort().at(-1); return last ? Object.keys(JSON.parse(main.get(last).toString()).value.types) : [] }
 // An execution as an action sees it: its log, its steps, and its
 // repository, here a map of what its main holds, and its packages manifest
 // recording the sources folder.
@@ -22,8 +25,9 @@ const execution = (src, main = new Map()) => ({
   main,
   log: function (level, event, line) { if (typeof line !== 'string') throw new Error('not a log entry: a line'); (this.entries ??= []).push({ level, event, line }) },
   step: async function (event, line, fn) { const r = await fn(); (this.entries ??= []).push({ level: 'verbose', event, line: typeof line === 'function' ? line(r) : line }); return r },
-  select: async pattern => [...main.keys()].filter(k => k.split('/').length === pattern.split('/').length).sort().map(k => [k, {}]),
-  read: async path => (path === '/packages/manifest.json' ? Buffer.from(JSON.stringify({ packages: {}, sources: [`folder:${src}`] })) : main.get(path)),
+  // its main's records and its packages manifest's record, by their topics
+  select: async pattern => (pattern === '/packages/manifest/*' ? [[MANIFEST_AT, {}]] : [...main.keys()].filter(k => k.startsWith(pattern.slice(0, -1))).sort().map(k => [k, {}])),
+  read: async path => (path === MANIFEST_AT ? Buffer.from(JSON.stringify({ topic: '/packages/manifest', key: null, offset: 1762732800000, headers: { valueType: 'haiccing/base-package-boot/package-manifest' }, value: { packages: [], sources: [`folder:${src}`], store: null } })) : main.get(path)),
   put: (path, bytes) => { main.set(path, Buffer.from(bytes)) }
 })
 const ran = new Set()
@@ -80,7 +84,7 @@ test('load, types, get: a package\'s type in the sources into the registry\'s ma
     const mf = join(work, 'haiccing', 'manifest.json')
     const m = JSON.parse(readFileSync(mf, 'utf8')); delete m.packages['haiccing/loose']; writeFileSync(mf, JSON.stringify(m))
     t.is(await act('load', exec, { protocol: P, action: 'load', uri: ['.'] }), 'Loaded: the schema registry holds the 1 type of the 1 package in the sources, each a contract.\nIn its main: 1 added, 0 written again (the same schema, its descriptions edited), the rest as they were.', 'load: the type into its main, said')
-    t.alike([[...exec.main.keys()], existsSync(join(work, 'mrepos'))], [['/main/haiccing/base/answer.avsc'], false], 'a file a type at its URI in its main; no folder written')
+    t.alike([exec.main.size, heldIn(exec.main), existsSync(join(work, 'mrepos'))], [1, ['haiccing/base/answer'], false], 'one record of its main, the types held by URI; no folder written')
     t.ok((await act('load', exec, { protocol: P, action: 'load', uri: ['.'] })).includes(': 0 added, 0 written again'), 'again: nothing written')
     place('haiccing/base', { '/types/answer.avsc': { ...answer, fields: [] } })
     await t.exception(act('load', exec, { protocol: P, action: 'load', uri: ['.'] }), /not loaded: 1 type changed under a URI the registry holds/, 'its schema changed in its package: refused, nothing loaded')

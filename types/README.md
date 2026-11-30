@@ -4,7 +4,8 @@ The core types the schema registry declares, an AVRO schema each.
 
 | type | |
 |---|---|
-| `schema.avsc` | `haiccing.baseComponentAvroRegistry.schema`. A schema as the registry gives it, the attachment of `avro-registry/get`: one field, `text`, the schema's JSON text, as stored in its `main`. |
+| `schema.avsc` | `haiccing.baseComponentAvroRegistry.schema`. A schema as the registry gives it, the attachment of `avro-registry/get`, and as a type is held: one field, `text`, the schema's JSON text. |
+| `held-types.avsc` | `haiccing.baseComponentAvroRegistry.heldTypes`. The types held, `{ types: { <uri>: schema } }`, a named record of one field holding the map: the value of the registry's `main`, one topic, and of an mrepo's `avro/types`, one topic. Its records' variant, `.../held-types/record`: the registry's `main` laid by this component (`mrepo/avro/variants/main.json`), every mrepo's `avro/types` by the runtime package. |
 
 Each is the type's base schema, named `<org>.<package>.<name>` in data
 names, a `doc` on it and on every field (`base-docs-avro`, "In a
@@ -26,5 +27,12 @@ package").
   binary a string's; both checked against this type at build time, by
   compatibility, in the package's `types` test. A schema never changes
   under its URI, so both stay right.
+- **The types held, the registry's concern** (`base-docs-avro`, "A type
+  is the package's whose concern its content is"): what the registry
+  holds and what an mrepo keeps of what it gives are one document by
+  URI, `held-types`, this component's, though the runtime writes and
+  reads an mrepo's; changed by the update helper (`mycelium-topic-folder`'s
+  `update`), by code made for it, no schema held at runtime; checked at
+  build time in this package's `types` test, by compatibility.
 - **Gathered with the rest**: loaded by the registry's own
   `avro-registry/load` from the install's sources, as any package's type.

@@ -1,12 +1,12 @@
 {
   "type": "record",
   "name": "haiccing.baseComponentAvroRegistry.schema",
-  "doc": "A schema as the schema registry gives it, the attachment of avro-registry/get: the schema of a type it holds, whole, as it is stored in its main. Its own form is its JSON text, the AVRO schema language's",
+  "doc": "A schema as the schema registry gives it, the attachment of avro-registry/get: the schema of a type it holds, whole, as it is held in its main; and a type held, in the registry's main or an mrepo's avro/types (held-types). Its own form is its JSON text, the AVRO schema language's",
   "fields": [
     {
       "name": "text",
       "type": "string",
-      "doc": "the schema's JSON text, as stored in the registry's main (main/<org>/<package>/<name>.avsc); read as a schema by whoever is given it"
+      "doc": "the schema's JSON text, as held in the registry's main (its held-types, by the type's URI); read as a schema by whoever is given it"
     }
   ]
 }

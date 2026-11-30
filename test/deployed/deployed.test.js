@@ -14,7 +14,8 @@ import os, { tmpdir } from '../../modules/node_modules/bare-os/index.js'
 import { fileURLToPath } from '../../modules/node_modules/bare-url/index.js'
 import Bundle from '../../modules/node_modules/bare-bundle/index.js'
 import { openRepo, p2pgitBackend } from '../../modules/pear-full-square/mycelium-git/index.js'
-import { asked, drop, nameOf, layer, OUTBOX_LAYER } from '../../modules/pear-full-square/mrepo-base-request/index.js'
+import { asked, drop, layer, OUTBOX_LAYER } from '../../modules/pear-full-square/mrepo-base-request/index.js'
+import { nameOf, latest } from '../../modules/pear-full-square/mycelium-topic-folder/index.js'
 import { ask, viewOf, start, commissioned } from '../../modules/pear-full-square/mrepo-base-runtime/index.js'
 import { available, carried, contracts } from '../../modules/pear-full-square/mrepo-base-avro-registry/index.js'
 import { schemaRead } from '../../modules/pear-full-square/mrepo-base-runtime/index.js'
@@ -72,15 +73,16 @@ test('the registry deployed by a boot of the test\'s own: its main loaded from t
 
     // its main, read in its repository: every type the sources' packages declare, each its package's bytes
     const rrepo = openRepo(p2pgitBackend(join(registry, '.git'), { fs }))
-    // (a type of three parts, a declared variant of four: types/ at any depth)
-    const inMain = async () => Object.fromEntries(await Promise.all([...await rrepo.select('/main/*/*/*'), ...await rrepo.select('/main/*/*/*/*')].filter(([p]) => p.endsWith('.avsc')).map(async ([p]) => [p.slice('/main/'.length, -'.avsc'.length), await rrepo.read(p)])))
+    // (one topic, its latest record the types held by URI, at any depth: a declared variant one part more)
+    const inMain = async () => Object.fromEntries(Object.entries((await latest(rrepo, '/main'))?.value?.types ?? {}).map(([uri, { text }]) => [uri, Buffer.from(text)]))
     const declared = available([SOURCES, extra]).flatMap(p => carried(p))
     const first = await inMain()
-    t.ok(declared.length >= 3 && declared.every(d => first[d.uri]?.equals(d.bytes)), `its main: a file a type at its URI, for every type the packages in the sources declare (not only those placed), each its package's bytes (${declared.length})`)
+    t.ok(declared.length >= 3 && declared.every(d => first[d.uri]?.equals(d.bytes)), `its main: the types held, its topic's latest record, a type by its URI, for every type the packages in the sources declare (not only those placed), each its package's text (${declared.length})`)
+    t.alike(JSON.parse((await rrepo.read('/avro/variants/main.json')).toString()), { type: 'haiccing/base-component-avro-registry/held-types/record' }, 'its main\'s variant, laid by this component: held-types/record')
     t.alike(Object.keys(first).sort(), declared.map(d => d.uri).sort(), 'and nothing else in it')
     t.absent(existsSync(join(registry, 'main')), 'no folder of its main on disk: its type data is its repository\'s')
 
-    t.alike([(await rrepo.select('/avro/types/*/*/*')).length, JSON.parse((await rrepo.read('/avro/variants/haicc/inbox.json')).toString())], [0, { type: 'haiccing/base-package-runtime/request/record' }], 'its own avro layer: no types laid in (nothing preloaded), the runtime\'s variants, as every mrepo\'s: the inbox\'s a record carrying a request')
+    t.alike([(await latest(rrepo, '/avro/types')), JSON.parse((await rrepo.read('/avro/variants/haicc/inbox.json')).toString())], [null, { type: 'haiccing/base-package-runtime/request/record' }], 'its own avro layer: no types laid in (nothing preloaded), the runtime\'s variants, as every mrepo\'s: the inbox\'s a record carrying a request')
     t.ok(declared.some(d => d.uri === 'haiccing/base-component-avro-registry/schema'), 'its own type among them: the schema it attaches, gathered as any package\'s')
 
     // asked, by requests sent on to it

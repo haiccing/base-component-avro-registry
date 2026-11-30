@@ -1,0 +1,12 @@
+{
+  "type": "record",
+  "name": "haiccing.baseComponentAvroRegistry.heldTypes",
+  "doc": "The types held, the document of the types by URI, a named record of one field holding the map (is-like the map): the value of the schema registry's main, one topic (its type data, written by avro-registry/load), and of an mrepo's avro/types, one topic (its cache, written by the runtime's request for a type). Each changed by the update helper, a record a change; read by their latest record (the registry's held, a runtime's typesOf)",
+  "fields": [
+    {
+      "name": "types",
+      "type": { "type": "map", "values": "haiccing.baseComponentAvroRegistry.schema" },
+      "doc": "each type held by its URI, its schema"
+    }
+  ]
+}
