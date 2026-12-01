@@ -14,6 +14,9 @@
     "pear-full-square/mrepo-base-info",
     "pear-full-square/pkgm-base-check"
   ],
+  "principal": [
+    "pear-full-square/mrepo-base-avro-registry"
+  ],
   "template": {
     "repository": "haiccing/base-docs-package",
     "commit": "4b50b9419a61e86dfba09d2aec36565e81d0a458"

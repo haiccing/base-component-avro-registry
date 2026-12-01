@@ -32,6 +32,9 @@ test('in the install: the registry at its fixed position, its layers there; ever
   t.alike([checked.problems, checked.types.length], [[], declared.length], `every type the packages in the sources declare is a contract (${declared.length}): what its load takes, strictly`)
   t.ok(['record', 'json', 'value-type/json', 'request', 'attachment', 'variant', 'identity', 'script'].every(n => declared.some(d => d.uri === `haiccing/base-package-runtime/${n}`)), 'the runtime\'s types among them')
   t.ok(declared.some(d => d.uri === 'haiccing/base-package-runtime/hook/script'), 'a type at depth among them: hook/script, a declared variant, gathered by its URI')
-  t.ok(declared.some(d => d.uri === 'haiccing/base-package-service/service-state'), 'the service package\'s type among them')
+  // (another package's types where it is in the sources: an install's
+  // sources hold what it needs, the service package not always among them)
+  const service = packages.some(p => p.pkg === 'haiccing/base-package-service')
+  t.is(declared.some(d => d.uri === 'haiccing/base-package-service/service-state'), service, `the service package's type among them where the service package is in the sources (${service ? 'here' : 'not here'})`)
   t.ok(declared.some(d => d.uri === 'haiccing/base-component-avro-registry/schema'), 'its own type among them: the schema it attaches, gathered as any package\'s')
 })

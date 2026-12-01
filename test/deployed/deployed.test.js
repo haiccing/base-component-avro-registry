@@ -82,7 +82,7 @@ test('the registry deployed by a boot of the test\'s own: its main loaded from t
     t.alike(Object.keys(first).sort(), declared.map(d => d.uri).sort(), 'and nothing else in it')
     t.absent(existsSync(join(registry, 'main')), 'no folder of its main on disk: its type data is its repository\'s')
 
-    t.alike([(await latest(rrepo, '/avro/types')), JSON.parse((await rrepo.read('/avro/variants/haicc/inbox.json')).toString())], [null, { type: 'haiccing/base-package-runtime/request/record' }], 'its own avro layer: no types laid in (nothing preloaded), the runtime\'s variants, as every mrepo\'s: the inbox\'s a record carrying a request')
+    t.alike([(await latest(rrepo, '/avro/types')), JSON.parse((await rrepo.read('/avro/variants/haicc/inbox.json')).toString())], [null, { type: 'haiccing/base-package-runtime/request/stream/record' }], 'its own avro layer: no types laid in (nothing preloaded), the runtime\'s variants, as every mrepo\'s: the inbox\'s a record carrying a request')
     t.ok(declared.some(d => d.uri === 'haiccing/base-component-avro-registry/schema'), 'its own type among them: the schema it attaches, gathered as any package\'s')
 
     // asked, by requests sent on to it

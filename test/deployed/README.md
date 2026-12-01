@@ -17,8 +17,8 @@ repository read. Its runtimes stopped and the folder removed after.
   package's bytes, and
   nothing else, its own type, `schema`, among them; no folder of it on
   disk. Its own `avro` layer: no types laid in (nothing preloaded), the
-  runtime's variants (its inbox's, a record carrying a request,
-  `haiccing/base-package-runtime/request/record`).
+  runtime's variants (its inbox's, a stream's record carrying a
+  request, `haiccing/base-package-runtime/request/stream/record`).
 - **`types`, `get`, `load` again**, by requests sent on to it: what it
   holds by URI; the request with its fingerprint, its schema attached
   by the registry's type (`haiccing/base-component-avro-registry/schema`),
