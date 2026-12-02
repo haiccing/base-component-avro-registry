@@ -25,6 +25,9 @@ repository read. Its runtimes stopped and the folder removed after.
   read by the runtime's fixed reader, the same text as the file in its
   `main`; one it does not
   hold, failed, said; nothing to write.
+- **Its main and its manifest read through `exec.xpath`**
+  (`base-docs-xpath`, "Where it holds"): each read an `XPathRequest` in
+  its XPath log, by its layer and query.
 - **Its runtime restarted**: its commission runs again, its load adds
   nothing.
 - **A package in the sources since** (the test's own folder): its type

@@ -31,8 +31,10 @@ package").
   is the package's whose concern its content is"): what the registry
   holds and what an mrepo keeps of what it gives are one document by
   URI, `held-types`, this component's, though the runtime writes and
-  reads an mrepo's; changed by the update helper (`mycelium-topic-folder`'s
-  `update`), by code made for it, no schema held at runtime; checked at
+  reads an mrepo's; changed by the registry's `load` through `updateOf`
+  (`mrepo-base-request`'s: its latest read through `exec.xpath`), by the
+  runtime's own through `mycelium-topic-folder`'s `update`, by code made
+  for it, no schema held at runtime; checked at
   build time in this package's `types` test, by compatibility.
 - **Gathered with the rest**: loaded by the registry's own
   `avro-registry/load` from the install's sources, as any package's type.

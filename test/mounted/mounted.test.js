@@ -28,7 +28,14 @@ const execution = (src, main = new Map()) => ({
   // its main's records and its packages manifest's record, by their topics
   select: async pattern => (pattern === '/packages/manifest/*' ? [[MANIFEST_AT, {}]] : [...main.keys()].filter(k => k.startsWith(pattern.slice(0, -1))).sort().map(k => [k, {}])),
   read: async path => (path === MANIFEST_AT ? Buffer.from(JSON.stringify({ topic: '/packages/manifest', key: null, offset: 1762732800000, headers: { valueType: 'haiccing/base-package-boot/package-manifest' }, value: { packages: [], sources: [`folder:${src}`], store: null } })) : main.get(path)),
-  put: (path, bytes) => { main.set(path, Buffer.from(bytes)) }
+  put: (path, bytes) => { main.set(path, Buffer.from(bytes)) },
+  // a URI read logically, as exec.xpath answers (its XPathRequest): its
+  // manifest's record or its main's, from the latest back, each its
+  // contents on content()
+  xpath: async function (uri) {
+    const at = uri === 'packages/manifest/*' ? [MANIFEST_AT] : [...main.keys()].filter(k => k.startsWith(`/${uri.slice(0, -1)}`)).sort().reverse()
+    return { metadata: () => ({ logical: { mode: 'logical' } }), take: async n => Promise.all(at.slice(0, n).map(async p => ({ at: p, kind: 'file', content: async () => JSON.parse((await this.read(p)).toString()) }))) }
+  }
 })
 const ran = new Set()
 // an action that wrote into the execution's log as it ran: every one must

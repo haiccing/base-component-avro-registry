@@ -14,7 +14,7 @@ import os, { tmpdir } from '../../modules/node_modules/bare-os/index.js'
 import { fileURLToPath } from '../../modules/node_modules/bare-url/index.js'
 import Bundle from '../../modules/node_modules/bare-bundle/index.js'
 import { openRepo, p2pgitBackend } from '../../modules/pear-full-square/mycelium-git/index.js'
-import { asked, drop, layer, OUTBOX_LAYER } from '../../modules/pear-full-square/mrepo-base-request/index.js'
+import { asked, drop, layer, streamOf, OUTBOX_LAYER } from '../../modules/pear-full-square/mrepo-base-request/index.js'
 import { nameOf, latest } from '../../modules/pear-full-square/mycelium-topic-folder/index.js'
 import { ask, viewOf, start, commissioned } from '../../modules/pear-full-square/mrepo-base-runtime/index.js'
 import { available, carried, contracts } from '../../modules/pear-full-square/mrepo-base-avro-registry/index.js'
@@ -48,7 +48,7 @@ function unplace (src, name) {
 }
 const EXTRA = { type: 'record', name: 'haiccing.testExtra.note', doc: 'A note, the test\'s own.', fields: [{ name: 'text', type: 'string', doc: 'what it says' }] }
 
-test('the registry deployed by a boot of the test\'s own: its main loaded from the sources, every type a contract; asked by requests; a package in the sources since loaded, one that is no contract and a changed type refused', { timeout: 240000, skip: !have }, async (t) => {
+test('the registry deployed by a boot of the test\'s own: its main loaded from the sources, every type a contract; asked by requests, its main read through exec.xpath; a package in the sources since loaded, one that is no contract and a changed type refused', { timeout: 240000, skip: !have }, async (t) => {
   const work = mkdtempSync(join(tmpdir(), 'registry-deployed-'))
   // a second sources folder of the test's own, after the platform's
   const extra = mkdtempSync(join(tmpdir(), 'registry-sources-'))
@@ -94,6 +94,12 @@ test('the registry deployed by a boot of the test\'s own: its main loaded from t
     t.is(schemaRead(one?.attachments[0].content ?? '').text, first['haiccing/base-package-runtime/request'].toString(), 'its content read by the fixed reader: the schema\'s text, the same as the file in its main')
     const none = await typed('haicc avro-registry avro-registry/get haiccing/base-package-runtime/nope')
     t.alike([none?.status, none?.message.split('\n')[1].split(' (')[0]], ['failed', 'unknown type: haiccing/base-package-runtime/nope'], 'one it does not hold: failed, said')
+    // its actions' reads of its main through exec.xpath (base-docs-xpath,
+    // "Where it holds"): each an XPathRequest in its XPath log, by its
+    // layer and query (its load at commission, types and get above)
+    const log = streamOf(join(registry, 'xpath', 'log'))
+    const reads = new Set(log.list({ ascending: true }).map(o => `${log.read(o).value.layer} ${log.read(o).value.query}`))
+    t.ok(reads.has('main *') && reads.has('packages manifest/*'), `its main and its manifest read through exec.xpath, in its XPath log: ${[...reads].sort().join('; ')}`)
     const again = await typed('haicc avro-registry avro-registry/load')
     t.alike([again?.status, again?.message.split('\n')[1]], ['done', 'In its main: 0 added, 0 written again (the same schema, its descriptions edited), the rest as they were.'], 'avro-registry/load again: nothing to write, its commission loaded it')
 
