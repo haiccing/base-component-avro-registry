@@ -1,8 +1,8 @@
 {
   "package": "haiccing/base-component-avro-registry",
-  "content": "63db0c23b2e0e9e7fa899c882d5947eb3376187650f4e0d0c470525a9638161e",
+  "content": "bb68f00fb15ba0da4403814bca426b683bec89ac920a6c7ab2b1de7b8566b7ce",
   "bare": "v1.36.0",
-  "date": "2026-12-01T23:40:06.554Z",
+  "date": "2026-12-05T07:19:47.417Z",
   "set": "full",
   "ok": true,
   "units": [
@@ -131,8 +131,8 @@
         "total": 14
       },
       "asserts": {
-        "passed": 95,
-        "total": 95
+        "passed": 98,
+        "total": 98
       },
       "failures": []
     },
@@ -153,12 +153,12 @@
       "unit": "/test/modules/pear-full-square/mrepo-base-request",
       "ok": true,
       "tests": {
-        "passed": 42,
-        "total": 42
+        "passed": 48,
+        "total": 48
       },
       "asserts": {
-        "passed": 368,
-        "total": 368
+        "passed": 422,
+        "total": 422
       },
       "failures": []
     },
@@ -170,8 +170,8 @@
         "total": 14
       },
       "asserts": {
-        "passed": 81,
-        "total": 81
+        "passed": 82,
+        "total": 82
       },
       "failures": []
     },
@@ -183,8 +183,8 @@
         "total": 12
       },
       "asserts": {
-        "passed": 123,
-        "total": 123
+        "passed": 124,
+        "total": 124
       },
       "failures": []
     },
@@ -192,12 +192,12 @@
       "unit": "/test/modules/pear-full-square/mycelium-avro",
       "ok": true,
       "tests": {
-        "passed": 11,
-        "total": 11
+        "passed": 12,
+        "total": 12
       },
       "asserts": {
-        "passed": 86,
-        "total": 86
+        "passed": 91,
+        "total": 91
       },
       "failures": []
     },
@@ -248,8 +248,8 @@
         "total": 22
       },
       "asserts": {
-        "passed": 217,
-        "total": 217
+        "passed": 215,
+        "total": 215
       },
       "failures": []
     },

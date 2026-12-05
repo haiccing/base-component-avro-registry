@@ -21,6 +21,8 @@ const LIST = [
   'haiccing/base-package-runtime',
   'haiccing/base-package-protocol',
   'haiccing/base-package-info',
+  'haiccing/base-package-help',
+  'haiccing/base-package-haici',
   'haiccing/base-component-avro-registry'
 ]
 // Each hook named here with its command: what the registry offers from its
@@ -28,19 +30,21 @@ const LIST = [
 // no contract fails the deploy), its info built.
 const HOOKS = {
   'boot/1': ['protocol/activate', '.', 'avro-registry'],
-  'boot/2': ['protocol/activate', '.', 'info'],
-  'boot/3': ['protocol/activate', '.', 'runtime'],
+  'boot/2': ['protocol/activate', '.', 'haici'],
+  'boot/3': ['protocol/activate', '.', 'help'],
+  'boot/4': ['protocol/activate', '.', 'info'],
+  'boot/5': ['protocol/activate', '.', 'runtime'],
   'commission/1': ['avro-registry/load'],
   'commission/2': ['info/extract']
 }
 
 test('its list of packages, in deploy order, itself last', (t) => {
-  t.alike(json('mrepo', 'packages', '.layer.json').packages, LIST, 'the runtime, the protocol protocol, info, the component')
+  t.alike(json('mrepo', 'packages', '.layer.json').packages, LIST, 'the runtime, the protocol protocol, info, help, haici, the component')
 })
 
 test('its hooks, file by file, line by line; no service', (t) => {
   t.alike(brought, HOOKS, 'each hook file, its transition, each line its command; none that is not named here')
   t.is(existsSync(join(pkg, 'mrepo', 'runtime', 'service-state')), false, 'no service state topic: not service-managed, it answers as soon as its commission is done')
   t.ok(mounted.protocols['avro-registry'].actions[HOOKS['commission/1'][0].split('/')[1]], 'its commission\'s first line: an action of its own protocol')
-  t.alike(Object.entries(HOOKS).filter(([n]) => n.startsWith('boot/')).map(([, c]) => c[2]), ['avro-registry', 'info', 'runtime'], 'activated at boot: its own protocol, info, runtime')
+  t.alike(Object.entries(HOOKS).filter(([n]) => n.startsWith('boot/')).map(([, c]) => c[2]), ['avro-registry', 'haici', 'help', 'info', 'runtime'], 'activated at boot: its own protocol, haici, help, info, runtime')
 })

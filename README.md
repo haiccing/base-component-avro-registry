@@ -29,6 +29,8 @@ protocol, `avro-registry`: `load` builds or refreshes its type data,
 - [base-package-runtime](../base-package-runtime/)
 - [base-package-protocol](../base-package-protocol/)
 - [base-package-info](../base-package-info/)
+- [base-package-help](../base-package-help/)
+- [base-package-haici](../base-package-haici/)
 
 ## Config
 

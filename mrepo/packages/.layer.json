@@ -1,10 +1,12 @@
 {
   "mode": "replicated",
-  "description": "The packages the schema registry's mrepo is made of, in deploy order: the runtime, the protocol protocol, the info protocol, this component last (its protocol, avro-registry; its commission, its type data loaded).",
+  "description": "The packages the schema registry's mrepo is made of, in deploy order: the runtime, the protocol protocol, the info protocol, the help protocol, the haici protocol, this component last (its protocol, avro-registry; its commission, its type data loaded).",
   "packages": [
     "haiccing/base-package-runtime",
     "haiccing/base-package-protocol",
     "haiccing/base-package-info",
+    "haiccing/base-package-help",
+    "haiccing/base-package-haici",
     "haiccing/base-component-avro-registry"
   ]
 }

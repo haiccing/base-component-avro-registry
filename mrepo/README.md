@@ -3,9 +3,9 @@
 The schema registry's part of the structure: its list of packages and its runtime config.
 
 - **Its packages** (`packages/.layer.json`): the runtime, the protocol
-  protocol, info, this component last.
-- **Its hooks** (`runtime/hooks/`): at `boot`, `avro-registry`, `info`
-  and `runtime` activated; its `commission`, below.
+  protocol, info, help, haici, this component last.
+- **Its hooks** (`runtime/hooks/`): at `boot`, `avro-registry`,
+  `haici`, `help`, `info` and `runtime` activated; its `commission`, below.
 - **No service**: it answers as soon as its commission is done.
 - **Its type data in its `main`**, one topic, the types held by URI
   (`held-types`), loaded by its commission; its variant laid here,
